@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Analytics - Smart Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Analytics</h1>
+    <p>Visual insights into your academic performance</p>
+</div>
+
+<!-- ===== Attendance Chart ===== -->
+<div class="section-header">
+    <h2>Attendance Overview</h2>
+</div>
+
+{% if attendance_chart %}
+<div class="chart-container">
+    <img src="{{ url_for('static', filename='images/charts/' + attendance_chart) }}?t={{ range(10000)|random }}"
+         alt="Attendance Chart" class="chart-image" id="analytics-attendance-chart">
+</div>
+{% else %}
+<div class="empty-state">
+    <p>📋 No attendance data available to generate chart. Add attendance records first!</p>
+</div>
+{% endif %}
+
+<!-- ===== Assignment Status Chart ===== -->
+<div class="section-header">
+    <h2>Assignment Status</h2>
+</div>
+
+{% if assignment_chart %}
+<div class="chart-container">
+    <img src="{{ url_for('static', filename='images/charts/' + assignment_chart) }}?t={{ range(10000)|random }}"
+         alt="Assignment Chart" class="chart-image" id="analytics-assignment-chart">
+</div>
+{% else %}
+<div class="empty-state">
+    <p>📝 No assignment data available to generate chart. Add assignments first!</p>
+</div>
+{% endif %}
+
+{% endblock %}

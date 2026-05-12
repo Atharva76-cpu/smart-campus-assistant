@@ -1,0 +1,33 @@
+{
+    "user_id": 2,
+    "attendance": [
+        {
+            "subject": "Mathematics",
+            "total_classes": 30,
+            "attended": 25,
+            "date": "2026-05-12"
+        },
+        {
+            "subject": "Physics",
+            "total_classes": 20,
+            "attended": 18,
+            "date": "2026-05-12"
+        }
+    ],
+    "assignments": [
+        {
+            "subject": "Physics",
+            "title": "Wave Optics Notes",
+            "deadline": "2026-05-20",
+            "status": "Completed"
+        }
+    ],
+    "timetable": [
+        {
+            "day": "Monday",
+            "subject": "Mathematics",
+            "start_time": "09:00",
+            "end_time": "10:00"
+        }
+    ]
+}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Assignments - Smart Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Assignment Management</h1>
+    <p>Track and manage your assignments</p>
+</div>
+
+<!-- ===== Add Assignment Form ===== -->
+{% if session.get('role') == 'Teacher' %}
+<div class="form-card" id="add-assignment-form">
+    <h2>Add New Assignment</h2>
+    <form method="POST" action="{{ url_for('assignments') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="subject">Subject Name</label>
+                <input type="text" id="subject" name="subject" placeholder="e.g., Data Structures" required>
+            </div>
+            <div class="form-group">
+                <label for="title">Assignment Title</label>
+                <input type="text" id="title" name="title" placeholder="e.g., Binary Tree Implementation" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="deadline">Deadline</label>
+                <input type="date" id="deadline" name="deadline" required>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-add-assignment">Add Assignment</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- ===== Assignments Table ===== -->
+<div class="section-header">
+    <h2>All Assignments</h2>
+</div>
+
+{% if assignments %}
+<div class="table-container">
+    <table class="data-table" id="assignments-table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Title</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                {% if session.get('role') == 'Teacher' %}
+                <th>Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments %}
+            <tr class="{% if a.is_overdue() %}row-overdue{% endif %}">
+                <td><strong>{{ a.subject }}</strong></td>
+                <td>{{ a.title }}</td>
+                <td>{{ a.deadline }}</td>
+                <td>
+                    {% if a.status == 'Completed' %}
+                        <span class="badge badge-green">Completed</span>
+                    {% elif a.is_overdue() %}
+                        <span class="badge badge-red">Overdue</span>
+                    {% else %}
+                        <span class="badge badge-orange">Pending</span>
+                    {% endif %}
+                </td>
+                {% if session.get('role') == 'Teacher' %}
+                <td class="actions-cell">
+                    {% if a.status == 'Pending' %}
+                        <a href="{{ url_for('update_assignment', assignment_id=a.assignment_id, status='Completed') }}"
+                           class="btn btn-sm btn-success" title="Mark as Completed">✓</a>
+                    {% else %}
+                        <a href="{{ url_for('update_assignment', assignment_id=a.assignment_id, status='Pending') }}"
+                           class="btn btn-sm btn-warning" title="Mark as Pending">↺</a>
+                    {% endif %}
+                    <a href="{{ url_for('delete_assignment', assignment_id=a.assignment_id) }}"
+                       class="btn btn-sm btn-danger" title="Delete"
+                       onclick="return confirm('Are you sure you want to delete this assignment?')">✕</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>📝 No assignments yet. Add your first assignment above!</p>
+</div>
+{% endif %}
+
+{% endblock %}

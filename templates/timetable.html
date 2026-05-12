@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Timetable - Smart Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Timetable Management</h1>
+    <p>Organize your weekly class schedule</p>
+</div>
+
+<!-- ===== Add Timetable Entry Form ===== -->
+{% if session.get('role') == 'Teacher' %}
+<div class="form-card" id="add-timetable-form">
+    <h2>Add Timetable Entry</h2>
+    <form method="POST" action="{{ url_for('timetable') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="day">Day of the Week</label>
+                <select id="day" name="day" required>
+                    <option value="">Select Day</option>
+                    <option value="Monday">Monday</option>
+                    <option value="Tuesday">Tuesday</option>
+                    <option value="Wednesday">Wednesday</option>
+                    <option value="Thursday">Thursday</option>
+                    <option value="Friday">Friday</option>
+                    <option value="Saturday">Saturday</option>
+                    <option value="Sunday">Sunday</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subject">Subject Name</label>
+                <input type="text" id="subject" name="subject" placeholder="e.g., Physics" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="start_time">Start Time</label>
+                <input type="time" id="start_time" name="start_time" required>
+            </div>
+            <div class="form-group">
+                <label for="end_time">End Time</label>
+                <input type="time" id="end_time" name="end_time" required>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-add-timetable">Add Entry</button>
+    </form>
+</div>
+{% endif %}
+
+<!-- ===== Weekly Timetable ===== -->
+<div class="section-header">
+    <h2>Weekly Schedule</h2>
+</div>
+
+{% set has_entries = false %}
+{% for day in days %}
+    {% if timetable_data[day] %}
+        {% set has_entries = true %}
+    {% endif %}
+{% endfor %}
+
+{% if has_entries %}
+<div class="timetable-grid">
+    {% for day in days %}
+        {% if timetable_data[day] %}
+        <div class="day-card" id="day-{{ day|lower }}">
+            <div class="day-header day-{{ loop.index }}">
+                <h3>{{ day }}</h3>
+            </div>
+            <div class="day-entries">
+                {% for entry in timetable_data[day] %}
+                <div class="time-entry">
+                    <div class="entry-info">
+                        <span class="entry-subject">{{ entry.subject }}</span>
+                        <span class="entry-time">{{ entry.start_time }} — {{ entry.end_time }}</span>
+                    </div>
+                    {% if session.get('role') == 'Teacher' %}
+                    <a href="{{ url_for('delete_timetable', entry_id=entry.id) }}"
+                       class="btn btn-sm btn-danger" title="Delete"
+                       onclick="return confirm('Delete this timetable entry?')">✕</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>🕐 No timetable entries yet. Add your schedule above!</p>
+</div>
+{% endif %}
+
+{% endblock %}

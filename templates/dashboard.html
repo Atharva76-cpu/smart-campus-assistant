@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Smart Campus Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Welcome back, <strong>{{ session.get('user_name', 'Student') }}</strong>! Here's your academic summary.</p>
+</div>
+
+<!-- ===== Summary Cards ===== -->
+<div class="cards-grid">
+    <div class="summary-card card-blue" id="card-attendance">
+        <div class="card-icon">📋</div>
+        <div class="card-info">
+            <h3>{{ attendance_pct }}%</h3>
+            <p>Overall Attendance</p>
+        </div>
+    </div>
+
+    <div class="summary-card card-green" id="card-subjects">
+        <div class="card-icon">📚</div>
+        <div class="card-info">
+            <h3>{{ subject_count }}</h3>
+            <p>Subjects Enrolled</p>
+        </div>
+    </div>
+
+    <div class="summary-card card-orange" id="card-pending">
+        <div class="card-icon">⏳</div>
+        <div class="card-info">
+            <h3>{{ assignment_stats.Pending }}</h3>
+            <p>Pending Assignments</p>
+        </div>
+    </div>
+
+    <div class="summary-card card-purple" id="card-completed">
+        <div class="card-icon">✅</div>
+        <div class="card-info">
+            <h3>{{ assignment_stats.Completed }}</h3>
+            <p>Completed Assignments</p>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Quick Navigation ===== -->
+<div class="section-header">
+    <h2>Quick Navigation</h2>
+</div>
+<div class="cards-grid">
+    <a href="{{ url_for('attendance') }}" class="quick-nav-card" id="qnav-attendance">
+        <span class="qnav-icon">📋</span>
+        <span class="qnav-title">{% if session.get('role') == 'Teacher' %}Manage{% else %}View{% endif %} Attendance</span>
+        <span class="qnav-desc">{% if session.get('role') == 'Teacher' %}Add and track records{% else %}Check your class percentage{% endif %}</span>
+    </a>
+    <a href="{{ url_for('assignments') }}" class="quick-nav-card" id="qnav-assignments">
+        <span class="qnav-icon">📝</span>
+        <span class="qnav-title">{% if session.get('role') == 'Teacher' %}Manage{% else %}View{% endif %} Assignments</span>
+        <span class="qnav-desc">{% if session.get('role') == 'Teacher' %}Add and update status{% else %}View pending tasks{% endif %}</span>
+    </a>
+    <a href="{{ url_for('timetable') }}" class="quick-nav-card" id="qnav-timetable">
+        <span class="qnav-icon">🕐</span>
+        <span class="qnav-title">{% if session.get('role') == 'Teacher' %}Manage{% else %}View{% endif %} Timetable</span>
+        <span class="qnav-desc">Check weekly schedule</span>
+    </a>
+    <a href="{{ url_for('analytics') }}" class="quick-nav-card" id="qnav-analytics">
+        <span class="qnav-icon">📈</span>
+        <span class="qnav-title">View Analytics</span>
+        <span class="qnav-desc">Charts and statistics</span>
+    </a>
+</div>
+
+<!-- ===== Upcoming Assignments ===== -->
+<div class="section-header">
+    <h2>Upcoming Assignments</h2>
+</div>
+
+{% if upcoming %}
+<div class="table-container">
+    <table class="data-table" id="upcoming-table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Title</th>
+                <th>Deadline</th>
+                <th>Days Left</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in upcoming %}
+            <tr>
+                <td>{{ a.subject }}</td>
+                <td>{{ a.title }}</td>
+                <td>{{ a.deadline }}</td>
+                <td>
+                    {% if a.is_overdue() %}
+                        <span class="badge badge-red">Overdue</span>
+                    {% elif a.days_remaining() <= 2 %}
+                        <span class="badge badge-orange">{{ a.days_remaining() }} days</span>
+                    {% else %}
+                        <span class="badge badge-green">{{ a.days_remaining() }} days</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>🎉 No pending assignments. You're all caught up!</p>
+</div>
+{% endif %}
+
+<!-- ===== Today's Classes ===== -->
+<div class="section-header">
+    <h2>Today's Classes</h2>
+</div>
+
+{% if todays_classes %}
+<div class="table-container">
+    <table class="data-table" id="today-table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cls in todays_classes %}
+            <tr>
+                <td>{{ cls.subject }}</td>
+                <td>{{ cls.start_time }}</td>
+                <td>{{ cls.end_time }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>📅 No classes scheduled for today.</p>
+</div>
+{% endif %}
+
+{% endblock %}
